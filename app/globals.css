@@ -1,32 +1,174 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-html {
-  scroll-behavior: smooth;
+/*
+  Tokens. This file is the only place colour, type and motion values live.
+  - Components use the semantic names (bg-ground, text-ink-soft, duration-base).
+  - tests/contrast.test.ts reads this file and fails if a text pair drops below WCAG AA.
+  - /system reads it too, so the documentation can't go stale.
+  The palette is sampled from the portrait: the backdrop, the shirt and its shadows.
+*/
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --panel: #f5f1f2;
+  --raised: #ffffff;
+  --ink: #23090d;
+  --ink-soft: #69505a;
+  --line: #e3d8da;
+  --line-strong: #927a80;
+  --primary: #6e1a22;
+  --primary-hover: #571219;
+  --on-primary: #ffffff;
+  --focus: #6e1a22;
+  --good: #1c6348;
+  --good-tint: #e2f1ea;
+  --warn: #8a4b00;
+  --warn-tint: #fbeeda;
+  --bad: #a8201a;
+  --bad-tint: #fce9e7;
+
+  --scrim: rgb(26 11 14 / 0.6);
+  --backdrop: #a99783;
+  --on-backdrop: #23090d;
+  --shirt: #6e1a22;
+  --shirt-hover: #571219;
+  --on-shirt: #ffffff;
+
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.6, 0, 0.2, 1);
 }
 
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #1a0b0e;
+  --panel: #251316;
+  --raised: #301a1e;
+  --ink: #f7ecea;
+  --ink-soft: #c6adae;
+  --line: #44292e;
+  --line-strong: #92737a;
+  --primary: #f0a199;
+  --primary-hover: #f7bdb7;
+  --on-primary: #2b0a0e;
+  --focus: #f0a199;
+  --good: #7fd1ae;
+  --good-tint: #14332a;
+  --warn: #f0b867;
+  --warn-tint: #3b2609;
+  --bad: #ff9d94;
+  --bad-tint: #461512;
 }
 
-a {
-  color: #d9382b;
-  text-decoration: none;
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-focus: var(--focus);
+  --color-good: var(--good);
+  --color-good-tint: var(--good-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-scrim: var(--scrim);
+  --color-backdrop: var(--backdrop);
+  --color-on-backdrop: var(--on-backdrop);
+  --color-shirt: var(--shirt);
+  --color-shirt-hover: var(--shirt-hover);
+  --color-on-shirt: var(--on-shirt);
+
+  --font-sans: var(--font-radio-canada), system-ui, sans-serif;
+  --font-display: var(--font-radio-canada-big), system-ui, sans-serif;
+
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-section: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --text-section--line-height: 1.05;
+  --text-hero: clamp(2.6rem, 1.3rem + 4.6vw, 5.6rem);
+  --text-hero--line-height: 0.98;
+
+  --radius-control: 6px;
+  --radius-panel: 12px;
+
+  --animate-enter: enter var(--dur-slow) var(--ease-enter) both;
+  --animate-overlay-in: fade-in var(--dur-base) var(--ease-enter);
+  --animate-overlay-out: fade-out var(--dur-fast) var(--ease-exit);
+  --animate-dialog-in: dialog-in var(--dur-base) var(--ease-enter);
+  --animate-dialog-out: fade-out var(--dur-fast) var(--ease-exit);
+  --animate-sheet-in: sheet-in var(--dur-slow) var(--ease-enter);
+  --animate-sheet-out: sheet-out var(--dur-base) var(--ease-exit);
+  --animate-pulse-soft: pulse-soft 1.4s ease-in-out infinite;
 }
 
-::selection {
-  background: #d9382b;
-  color: #ffffff;
+@utility duration-fast { transition-duration: var(--dur-fast); }
+@utility duration-base { transition-duration: var(--dur-base); }
+@utility duration-slow { transition-duration: var(--dur-slow); }
+@utility ease-enter { transition-timing-function: var(--ease-enter); }
+@utility ease-move { transition-timing-function: var(--ease-move); }
+@utility shell { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.985); } }
+@keyframes sheet-in { from { transform: translateY(-100%); } }
+@keyframes sheet-out { to { transform: translateY(-100%); } }
+@keyframes pulse-soft { 50% { opacity: 0.35; } }
+
+@layer base {
+  *, ::before, ::after { border-color: var(--line); }
+  html { scroll-padding-top: 5rem; }
+  body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.02em; text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--primary); color: var(--on-primary); }
 }
 
-* {
-  box-sizing: border-box;
+/* Reduced motion changes the tokens, so every component follows without its own rule. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+  *, ::before, ::after { animation-iteration-count: 1 !important; }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* The hero backdrop continues the photo's own right edge, sampled top to bottom. */
+.portrait-backdrop {
+  background: linear-gradient(#94826e, #a18f7b 12.5%, #ab977f 25%, #ae9986 37.5%, #a99783 50%, #a3917d 62.5%, #9d8b77 75%, #93806f 88%, #907d6c);
+}
+
+/* The career line draws as you scroll. Without scroll timelines or with reduced motion, it's simply drawn. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .route-draw {
+      animation: route-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 45% exit 20%;
+    }
   }
 }
+@keyframes route-draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }

@@ -1,100 +1,42 @@
-# Portfolio Website
+# krishnatejnk.com
 
-A modern, bold, and creative portfolio website built with Next.js, TypeScript, Tailwind CSS, and Framer Motion.
+Krishna Tej's portfolio: working pieces of three projects, a design system page, and work history.
 
-## Features
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Radix with shadcn-style components, react-hook-form, zod.
 
-- **Bold & Creative Design** - Vibrant gradients, dynamic animations, and modern UI
-- **Smooth Animations** - Powered by Framer Motion for seamless transitions
-- **Fully Responsive** - Optimized for all devices and screen sizes
-- **Fast Performance** - Built with Next.js 14+ for optimal speed
-- **Modern Stack** - TypeScript, Tailwind CSS, and React 18
-
-## Sections
-
-- **Hero** - Eye-catching introduction with animated background
-- **About** - Personal information and statistics
-- **Experience** - Professional timeline with animated cards
-- **Projects** - Showcase of work with hover effects
-- **Education** - Educational background timeline
-- **Skills** - Animated skill bars and technology icons
-- **Contact** - Email, GitHub and LinkedIn links
-- **Footer** - Additional links and information
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ installed
-- npm or yarn package manager
-
-### Installation
-
-1. Install dependencies:
-```bash
-npm install
-```
-
-2. Run the development server:
-```bash
-npm run dev
-```
-
-3. Open [http://localhost:3000](http://localhost:3000) in your browser
-
-### Build for Production
+## Run it
 
 ```bash
-npm run build
-npm start
+pnpm install
+pnpm dev
 ```
 
-## Customization
+| Command | Does |
+|---|---|
+| `pnpm lint`, `pnpm typecheck` | Static checks |
+| `pnpm test` | Unit tests, including colour contrast in both themes |
+| `pnpm build && pnpm e2e` | Browser tests on desktop and phone sizes, including axe accessibility checks |
 
-### Update Content
+To run the browser tests with a Chrome you already have, set `CHROME_PATH` to it. Otherwise run `pnpm exec playwright install chromium` once.
 
-- Edit component files in `app/components/` to update content
-- Modify the data arrays in each component (projects, experience, education, etc.)
-- Update social links in `Contact.tsx`
-- Change colors and gradients in Tailwind classes
+## Where things are
 
-### Styling
+| Path | What's there |
+|---|---|
+| `app/globals.css` | Every colour, type size and duration |
+| `components/ui` | Shared components: button, badge, dialog, fields, slider |
+| `components/demos` | The interactive pieces |
+| `components/charts` | Charts, drawn as SVG and CSS |
+| `app/api/replay` | Streams a recorded answer to the product advisor demo |
+| `lib/work.ts` | The text of the three project pages |
+| `lib/puppets` | Drawing code from [shadow-puppets](https://github.com/krishnatejnk/shadow-puppets) |
 
-- Global styles: `app/globals.css`
-- Tailwind config: `tailwind.config.ts`
-- Component-specific styles are inline with Tailwind classes
+## What's real in the demos
 
-### Colors & Theme
+- **Product advisor:** real answers from the project's test run on 27 November 2026, replayed. Waits over 2.2 seconds are shortened.
+- **Agent run:** a sample written by hand. The agents, their order and the retry rule match the project.
+- **Shadow puppets:** real recorded hand positions, drawn by the app's own code. No camera is used.
 
-The portfolio uses a bold color scheme with:
-- Primary: Purple (#9333EA)
-- Secondary: Pink (#EC4899)
-- Accent: Orange (#F97316)
+## No animation library
 
-You can customize these in the component files by updating the gradient classes.
-
-## Project Structure
-
-```
-/
-├── app/
-│   ├── components/         # React components
-│   ├── layout.tsx          # Root layout
-│   ├── page.tsx            # Home page
-│   └── globals.css         # Global styles
-├── public/                 # Static assets
-└── package.json            # Dependencies
-```
-
-## Technologies Used
-
-- **Next.js 14+** - React framework with App Router
-- **TypeScript** - Type safety
-- **Tailwind CSS** - Utility-first CSS
-- **Framer Motion** - Animation library
-- **React 18** - UI library
-
-## License
-
-This project is open source and available under the MIT License.
-
+Everything moves with CSS. The career line uses a scroll timeline and is simply already drawn in browsers without one. Durations are tokens, so the reduced-motion setting changes them all in one place.
