@@ -17,10 +17,19 @@ export type Product = Extract<ReplayEvent, { type: "products" }>["items"][number
 /**
  * Reads newline-delimited JSON from a response body. A network chunk can end
  * halfway through a line, so the unfinished tail waits for the next chunk.
+ *
+ * Some hosts close a dropped response as if it had ended normally, so only the
+ * "done" event proves that the whole answer arrived.
  */
 export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<ReplayEvent> {
   const reader = body.pipeThrough(new TextDecoderStream() as ReadableWritablePair<string, Uint8Array>).getReader();
   let buffer = "";
+  let complete = false;
+  const parse = (line: string) => {
+    const event = replayEvent.parse(JSON.parse(line));
+    if (event.type === "done") complete = true;
+    return event;
+  };
   try {
     while (true) {
       const { value, done } = await reader.read();
@@ -28,9 +37,10 @@ export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenera
       buffer += value;
       const lines = buffer.split("\n");
       buffer = lines.pop() ?? "";
-      for (const line of lines) if (line) yield replayEvent.parse(JSON.parse(line));
+      for (const line of lines) if (line) yield parse(line);
     }
-    if (buffer) yield replayEvent.parse(JSON.parse(buffer));
+    if (buffer) yield parse(buffer);
+    if (!complete) throw new Error("The connection closed before the answer finished");
   } finally {
     await reader.cancel();
   }

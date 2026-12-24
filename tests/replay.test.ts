@@ -29,6 +29,11 @@ describe("readEvents", () => {
   it("rejects an event it doesn't know", async () => {
     await expect(collect(streamOf([new TextEncoder().encode('{"type":"surprise"}\n')]))).rejects.toThrow();
   });
+
+  it("treats a stream that closes before the done event as a dropped connection", async () => {
+    const cut = new TextEncoder().encode('{"type":"searching"}\n{"type":"text","delta":"Try "}\n');
+    await expect(collect(streamOf([cut]))).rejects.toThrow("before the answer finished");
+  });
 });
 
 describe("checkPrices", () => {

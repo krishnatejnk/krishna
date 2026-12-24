@@ -34,6 +34,19 @@ test.describe("product advisor", () => {
   });
 });
 
+test("shows an error when the host closes a dropped stream cleanly", async ({ page }) => {
+  // Vercel ends the response normally when the function's stream fails.
+  await page.route("**/api/replay*", (route) =>
+    route.fulfill({
+      contentType: "application/x-ndjson",
+      body: '{"type":"searching"}\n{"type":"checked","prices":2,"grounded":true}\n{"type":"text","delta":"Try the "}\n',
+    }),
+  );
+  await page.goto("/work/spa-advisor");
+  await page.getByRole("button", { name: "Something cheaper than my heel foam" }).click();
+  await expect(page.getByText("so this answer is incomplete")).toBeVisible();
+});
+
 test("arrow keys walk through the agent run", async ({ page }) => {
   await page.goto("/work/agent-runs");
   await page.getByRole("tab", { name: /Fact-checker.*Failed/ }).focus();
